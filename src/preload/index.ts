@@ -1,12 +1,17 @@
-import { contextBridge } from 'electron'
+// 렌더러에 포커스 조회·구독 함수만 노출한다.
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import type { ActiveApplication } from '../core/types'
 
-// Custom APIs for renderer
-const api = {}
+const api = {
+  getFocus: (): Promise<ActiveApplication | null> => ipcRenderer.invoke('focus:get'),
+  onFocus(cb: (app: ActiveApplication | null) => void): () => void {
+    const handler = (_e: IpcRendererEvent, app: ActiveApplication | null): void => cb(app)
+    ipcRenderer.on('focus:changed', handler)
+    return () => ipcRenderer.removeListener('focus:changed', handler)
+  }
+}
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
@@ -15,8 +20,8 @@ if (process.contextIsolated) {
     console.error(error)
   }
 } else {
-  // @ts-ignore (define in dts)
+  // @ts-ignore (contextIsolation이 꺼진 경우를 위한 스캐폴드 기본 분기)
   window.electron = electronAPI
-  // @ts-ignore (define in dts)
+  // @ts-ignore -- window.api is provided by the preload when context isolation is disabled.
   window.api = api
 }

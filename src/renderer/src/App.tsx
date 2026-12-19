@@ -1,34 +1,21 @@
-import Versions from './components/Versions'
-import electronLogo from './assets/electron.svg'
+import { useEffect, useState } from 'react'
+import type { ActiveApplication } from '../../core/types'
 
 function App(): React.JSX.Element {
-  const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+  const [focus, setFocus] = useState<ActiveApplication | null>(null)
+
+  useEffect(() => {
+    void window.api.getFocus().then(setFocus)
+    return window.api.onFocus(setFocus)
+  }, [])
 
   return (
-    <>
-      <img alt="logo" className="logo" src={electronLogo} />
-      <div className="creator">Powered by electron-vite</div>
-      <div className="text">
-        Build an Electron app with <span className="react">React</span>
-        &nbsp;and <span className="ts">TypeScript</span>
-      </div>
-      <p className="tip">
-        Please try pressing <code>F12</code> to open the devTool
-      </p>
-      <div className="actions">
-        <div className="action">
-          <a href="https://electron-vite.org/" target="_blank" rel="noreferrer">
-            Documentation
-          </a>
-        </div>
-        <div className="action">
-          <a target="_blank" rel="noreferrer" onClick={ipcHandle}>
-            Send IPC
-          </a>
-        </div>
-      </div>
-      <Versions></Versions>
-    </>
+    <main style={{ padding: 24 }}>
+      <h1>공과사 Helper</h1>
+      <p>창을 닫아도 트레이에서 계속 실행돼요.</p>
+      {/* 디버깅용: 지금 맨 앞 프로그램 */}
+      <p>현재 포커스: {focus ? `${focus.appName} (${focus.appId})` : '없음'}</p>
+    </main>
   )
 }
 
