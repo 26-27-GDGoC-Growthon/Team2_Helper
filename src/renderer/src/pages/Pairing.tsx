@@ -1,8 +1,7 @@
 // 웹에서 발급받은 연결 코드를 입력하는 화면. 서버 호출은 부모가 넘겨 주는 onSubmit이 맡는다.
 import { useState, type FormEvent } from 'react'
 import styles from './Pairing.module.css'
-
-export type PairResult = { ok: true } | { ok: false; error: string }
+import type { PairResult } from '../../../core/types'
 
 interface Props {
   onSubmit: (code: string) => Promise<PairResult>

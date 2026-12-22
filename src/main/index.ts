@@ -1,17 +1,24 @@
-// 앱 진입점. 창·트레이·단일 인스턴스를 관리하고 포커스 앱 감지를 시작한다.
+// 앱 진입점. 창·트레이·단일 인스턴스, 포커스 앱 감지, 기기 연결(IPC)을 관리한다.
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { hostname } from 'node:os'
 import { join } from 'path'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
-import { createTray } from './tray'
+import { ApiError, NetworkError, confirmPairing } from '../core/api'
+import type { ActiveApplication, ActivityDetector, DeviceInfo, PairResult } from '../core/types'
 import { createDetector } from './detector'
-import type { ActiveApplication, ActivityDetector } from '../core/types'
+import { ConfigStore } from './store'
+import { createTray } from './tray'
 
 let mainWindow: BrowserWindow | null = null
 let quitting = false
+let store: ConfigStore
 
 let detector: ActivityDetector | null = null
 let focusTimer: ReturnType<typeof setInterval> | null = null
 let lastFocus: ActiveApplication | null = null
+
+// 연결 코드 형식: 8~12자의 영문·숫자·하이픈
+const CODE_PATTERN = /^[A-Z0-9-]{8,12}$/
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -83,6 +90,53 @@ async function startFocusWatch(): Promise<void> {
   }, 1000)
 }
 
+// 서버·저장소 오류를 사용자에게 보여 줄 문장으로 바꾼다
+function pairErrorMessage(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (e.code === 'PAIRING_CODE_INVALID') return '연결 코드가 올바르지 않거나 만료됐어요.'
+    if (e.code === 'DEVICE_LIMIT_REACHED') return '연결할 수 있는 기기 수를 넘었어요. 웹에서 기기를 정리해 주세요.'
+    if (e.status === 429) return '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.'
+    return `연결하지 못했어요. (${e.status})`
+  }
+  if (e instanceof NetworkError) return '서버에 연결할 수 없어요. 서버 주소와 네트워크를 확인해 주세요.'
+  if (e instanceof Error && e.message === 'ENCRYPTION_UNAVAILABLE') {
+    return '이 기기에서는 토큰을 안전하게 저장할 수 없어요.'
+  }
+  return '알 수 없는 오류가 났어요.'
+}
+
+// 렌더러가 부르는 기기 연결 관련 IPC
+function registerDeviceIpc(): void {
+  ipcMain.handle('device:info', (): DeviceInfo => {
+    const cfg = store.get()
+    return { paired: store.hasToken(), deviceName: cfg.deviceName || null }
+  })
+
+  ipcMain.handle('device:pair', async (_e, code: unknown): Promise<PairResult> => {
+    const normalized = typeof code === 'string' ? code.replace(/\s/g, '').toUpperCase() : ''
+    if (!CODE_PATTERN.test(normalized)) return { ok: false, error: '연결 코드 형식이 올바르지 않아요.' }
+
+    const deviceName = hostname()
+    try {
+      const res = await confirmPairing(store.get().serverUrl, {
+        code: normalized,
+        deviceName,
+        platform: process.platform === 'win32' ? 'WINDOWS' : 'MACOS',
+        helperVersion: app.getVersion()
+      })
+      store.setToken(res.deviceToken)
+      store.update({ deviceId: res.deviceId, deviceName })
+      return { ok: true }
+    } catch (e) {
+      return { ok: false, error: pairErrorMessage(e) }
+    }
+  })
+
+  ipcMain.handle('device:unpair', () => {
+    store.clearDevice()
+  })
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
@@ -96,8 +150,11 @@ if (!app.requestSingleInstanceLock()) {
       optimizer.watchWindowShortcuts(window)
     })
 
-    // 렌더러가 처음 열릴 때 현재 포커스를 물어볼 수 있게 창보다 먼저 등록
+    store = new ConfigStore()
+
+    // 렌더러가 창이 뜨자마자 부를 수 있게 창보다 먼저 등록
     ipcMain.handle('focus:get', () => lastFocus)
+    registerDeviceIpc()
 
     createWindow()
     createTray({ onOpen: showWindow, onQuit: () => app.quit() })
