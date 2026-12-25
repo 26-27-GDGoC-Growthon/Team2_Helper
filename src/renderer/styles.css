@@ -1,0 +1,314 @@
+:root {
+  --brand: #2f7d50;
+  --brand-hover: #276a43;
+  --zinc-50: #f7faf8;
+  --zinc-100: #eff4f1;
+  --zinc-200: #e1e9e4;
+  --zinc-300: #cfdad3;
+  --zinc-500: #6b7c71;
+  --zinc-700: #36473c;
+  --zinc-900: #14231a;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo',
+    sans-serif;
+  color: var(--zinc-900);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.page {
+  padding: 24px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.muted {
+  color: var(--zinc-700);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.small {
+  font-size: 12px;
+  color: var(--zinc-500);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+input[type='text'],
+input:not([type]) {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+input.code {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+input:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--zinc-700);
+}
+button {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--zinc-300);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+}
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--zinc-100);
+  border: 1px solid var(--zinc-300);
+  font-size: 13px;
+}
+.notice {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 13px;
+}
+.card {
+  border: 1px solid var(--zinc-200);
+  border-radius: 12px;
+  padding: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--zinc-300);
+}
+.dot.on {
+  background: var(--brand);
+}
+.goal {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.current {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--zinc-50);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.tag {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--zinc-100);
+  font-size: 12px;
+}
+.tag.DISTRACTION {
+  background: var(--brand);
+  color: #fff;
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.kv dt {
+  color: var(--zinc-500);
+}
+.kv dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.actions .primary {
+  flex: 1;
+}
+
+
+/* 기기 연결 단계 */
+.steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.steps .num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--zinc-100);
+  font-size: 12px;
+}
+.steps .grow {
+  flex: 1;
+  min-width: 0;
+}
+.steps button {
+  height: 36px;
+  white-space: nowrap;
+}
+
+/* 웹 승인으로 연결하기 */
+button.big {
+  height: 52px;
+  font-size: 16px;
+}
+.linkBox {
+  padding: 24px 20px;
+  border: 1px solid var(--zinc-200);
+  border-radius: 12px;
+  background: var(--zinc-50);
+  text-align: center;
+}
+.linkTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+.linkCode {
+  margin: 16px 0 8px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.linkHint {
+  font-size: 13px;
+  color: var(--zinc-500);
+}
+.linkBox .actions {
+  margin-top: 18px;
+  justify-content: center;
+}
+.codeForm {
+  margin-top: 12px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--brand);
+}
+
+.card.warn {
+  border-color: #e0b469;
+  background: #fff8ea;
+}
+.card.warn h2 {
+  color: #8a4b14;
+}
+.steps {
+  margin: 6px 0 12px;
+  padding-left: 18px;
+}
