@@ -1,30 +1,26 @@
-// 렌더러에 포커스 조회·구독과 기기 연결 함수만 노출한다. 토큰은 메인 프로세스 밖으로 나오지 않는다.
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
-import type { ActiveApplication, DeviceInfo, PairResult } from '../core/types'
+import { contextBridge, ipcRenderer } from 'electron'
+import type { ConnectRequest, HelperBridge, LinkStartRequest, ViewState } from '../shared'
 
-const api = {
-  getFocus: (): Promise<ActiveApplication | null> => ipcRenderer.invoke('focus:get'),
-  onFocus(cb: (app: ActiveApplication | null) => void): () => void {
-    const handler = (_e: IpcRendererEvent, app: ActiveApplication | null): void => cb(app)
-    ipcRenderer.on('focus:changed', handler)
-    return () => ipcRenderer.removeListener('focus:changed', handler)
+// Renderer에는 아래 제한된 함수만 노출한다(Node·Electron 객체는 넘기지 않는다).
+const bridge: HelperBridge = {
+  getState: () => ipcRenderer.invoke('helper:get-state'),
+  onState(cb) {
+    const handler = (_e: unknown, s: ViewState) => cb(s)
+    ipcRenderer.on('helper:state', handler)
+    return () => ipcRenderer.removeListener('helper:state', handler)
   },
-  pair: (code: string): Promise<PairResult> => ipcRenderer.invoke('device:pair', code),
-  getDeviceInfo: (): Promise<DeviceInfo> => ipcRenderer.invoke('device:info'),
-  unpair: (): Promise<void> => ipcRenderer.invoke('device:unpair')
+  connect: (req: ConnectRequest) => ipcRenderer.invoke('helper:connect', req),
+  linkStart: (req: LinkStartRequest) => ipcRenderer.invoke('helper:link-start', req),
+  linkCancel: () => ipcRenderer.invoke('helper:link-cancel'),
+  linkReopen: () => ipcRenderer.invoke('helper:link-reopen'),
+  disconnect: () => ipcRenderer.invoke('helper:disconnect'),
+  setAutoLaunch: (on: boolean) => ipcRenderer.invoke('helper:set-auto-launch', on),
+  openWeb: (path?: string) => ipcRenderer.invoke('helper:open-web', path),
+  setFocusBrowser: (on: boolean) => ipcRenderer.invoke('helper:set-focus-browser', on),
+  setReadChromeSite: (on: boolean) => ipcRenderer.invoke('helper:set-read-chrome-site', on),
+  openAutomationSettings: () => ipcRenderer.invoke('helper:open-automation-settings'),
+  testNotification: () => ipcRenderer.invoke('helper:test-notification'),
+  quit: () => ipcRenderer.invoke('helper:quit'),
 }
 
-if (process.contextIsolated) {
-  try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
-  } catch (error) {
-    console.error(error)
-  }
-} else {
-  // @ts-ignore (contextIsolation이 꺼진 경우를 위한 스캐폴드 기본 분기)
-  window.electron = electronAPI
-  // @ts-ignore
-  window.api = api
-}
+contextBridge.exposeInMainWorld('helper', bridge)
